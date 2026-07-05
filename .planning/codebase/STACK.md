@@ -1,104 +1,178 @@
-# Tech Stack
+# Technology Stack
 
-**Analysis Date:** 2026-05-10
+**Analysis Date:** 2026-07-05
 
-## Runtime & Language
+## Languages
 
-- **Ruby 3.3.5** — application language (pinned in `.ruby-version`)
-- **Bundler 2.5.16** — gem dependency manager (lockfile present: `Gemfile.lock`)
+**Primary:**
+- Ruby 3.3.5 - Entire application (pinned in `.ruby-version`)
 
-## Core Frameworks
+## Runtime
 
-- **Ruby on Rails 8.1.3** — full-stack web framework; all Rails components in use (ActionCable, ActionMailbox, ActionMailer, ActionText, ActiveJob, ActiveStorage, ActiveRecord)
-- **Hotwire Turbo 2.0.23** (`turbo-rails`) — SPA-like page updates via Turbo Streams/Frames, no full reloads
-- **Hotwire Stimulus 1.3.4** (`stimulus-rails`) — modest JS framework for behavior attached to HTML
-- **Alpine.js 3.15.12** — lightweight inline interactivity (overlays, toggles); loaded via importmap
+**Environment:**
+- Ruby 3.3.5 (CRuby)
+- Puma 8.0.1 - Multi-threaded HTTP server (3 threads default, configurable via `RAILS_MAX_THREADS`)
+- Runs within Docker container (`ruby:3.3.5-slim` base image)
+
+**Package Manager:**
+- Bundler 2.5.16
+- Lockfile: `Gemfile.lock` (present)
+
+## Frameworks
+
+**Core:**
+- Rails 8.1.3 - Full-stack web framework (`config/`)
+  - ActionCable (WebSocket, powered by Solid Cable in production)
+  - ActiveRecord (ORM for SQLite)
+  - Propshaft 1.3.2 - Asset pipeline (CSS, JS)
+  - Jbuilder 2.14.1 - JSON view templates
+
+**Frontend:**
+- Hotwire Turbo 2.0.23 - SPA-like page updates (Turbo Streams, Turbo Frames, Turbo Drive)
+  - Turbo Streams for real-time DOM updates over WebSocket or form response
+  - Turbo Frames for scoped region updates
+  - Turbo Drive intercepts page navigation for seamless SPA feel
+- Hotwire Stimulus 1.3.4 - Modest JavaScript framework for behavior
+  - Controllers defined in `app/javascript/controllers/`
+  - HTML data-attributes trigger behavior
+- Alpine.js 3.15.12 - Lightweight inline interactivity (overlays, toggles)
+  - Pinned via importmap at `config/importmap.rb`
+  - Used for client-side UI state management
+- View Component 4.9.0 - Encapsulated, testable view components (`app/components/`)
+
+**Build/Dev:**
+- Importmap-rails 2.2.3 - ESM import maps (no bundler/Node.js required)
+  - JavaScript pinned at `config/importmap.rb`
+  - Replaces webpack/esbuild entirely
+- Propshaft 1.3.2 - Modern asset pipeline (replaces Sprockets)
+  - Digest-stamped assets with far-future cache headers
+- Thruster 0.1.20 - HTTP caching/compression proxy in front of Puma (production only)
+
+**Testing:**
+- Minitest 6.0.6 - Built-in Rails test runner
+- Capybara 3.40.0 - System/integration test DSL
+- Selenium-webdriver 4.43.0 - Browser automation for system tests
 
 ## Key Dependencies
 
-**Web / Server:**
-- `puma` 8.0.1 — multi-threaded application server; default 3 threads (`RAILS_MAX_THREADS`)
-- `thruster` 0.1.20 — HTTP caching/compression proxy in front of Puma in production
-- `propshaft` 1.3.2 — asset pipeline (replaces Sprockets)
-- `importmap-rails` 2.2.3 — ESM importmaps for JavaScript (no bundler/Node required)
-- `jbuilder` 2.14.1 — JSON view templates
+**Critical Infrastructure:**
+- sqlite3 2.9.4 - ActiveRecord adapter for SQLite (4 separate databases in production)
+- solid_queue 1.4.0 - Database-backed job queue (SQLite; runs in Puma via `SOLID_QUEUE_IN_PUMA`)
+- solid_cache 1.0.10 - Database-backed Rails cache (SQLite)
+- solid_cable 3.0.12 - Database-backed Action Cable adapter (SQLite; async in dev, Solid Cable in production)
 
-**Database:**
-- `sqlite3` 2.9.4 — ActiveRecord adapter; four SQLite databases in production (primary, cache, queue, cable)
+**Asset & Image Processing:**
+- image_processing 1.2+ - Active Storage variant generation
+- ruby-vips 2.3.0 / mini_magick 5.3.1 - Image processing backends
+  - Requires `libvips` system package (installed in Docker image)
 
-**Background Jobs:**
-- `solid_queue` 1.4.0 — DB-backed job queue (SQLite); runs inside Puma process in single-server mode via `plugin :solid_queue`
-- `solid_cable` 3.0.12 — DB-backed Action Cable adapter (SQLite)
+**Boot & Performance:**
+- bootsnap 1.24.3 - Boot time cache; precompiled in Docker for both gems and app code
 
-**Caching:**
-- `solid_cache` 1.0.10 — DB-backed Rails cache (SQLite)
+**Security & Linting:**
+- Brakeman 8.0.4 - Rails security scanner (run in CI via `bin/brakeman`)
+- Bundler-audit 0.9.3 - Gem vulnerability scanner (run in CI via `bin/bundler-audit`)
+- RuboCop 1.86.1 with rubocop-rails-omakase 1.1.0 - Linting/style enforcement
+  - Config at `.rubocop.yml` (inherits omakase ruleset with no overrides)
+  - Run via `bin/rubocop`
 
-**Image Processing:**
-- `image_processing` 1.14.0 — Active Storage variants
-- `ruby-vips` 2.3.0 / `mini_magick` 5.3.1 — image processing backends; `libvips` installed in Docker image
+**Development Tools:**
+- web-console 4.3.0 - In-browser Rails console on error pages (dev only)
+- debug 1.11.1 - Ruby debugger
 
 **Deployment:**
-- `kamal` 2.11.0 — Docker-based deploy tool; config at `config/deploy.yml`
+- Kamal 2.11.0 - Docker-based deployment orchestration
+  - Config: `config/deploy.yml`
+  - Deploys to single server (44.250.45.80) with Puma + Thruster proxy
 
-**Security / Static Analysis:**
-- `brakeman` 8.0.4 — Rails security scanner (run in CI)
-- `bundler-audit` 0.9.3 — gem vulnerability scanner (run in CI)
+## Configuration
 
-**Testing:**
-- `minitest` 6.0.6 — test runner (built into Rails)
-- `capybara` 3.40.0 — system/integration test DSL
-- `selenium-webdriver` 4.43.0 — browser automation for system tests
+**Environment:**
+- Encrypted credentials via `config/credentials.yml.enc` (decrypted with `config/master.key`)
+- Kamal injects `RAILS_MASTER_KEY` as a secret at deploy time
+- Environment variables (set via `.kamal/secrets` or `config/deploy.yml`):
+  - `RAILS_MAX_THREADS` (default: 5)
+  - `SOLID_QUEUE_IN_PUMA` (default: true in production)
+  - `JOB_CONCURRENCY` (default: 1)
+  - `APPLICATION_HOST` (set to 44.250.45.80 in production)
+  - `PORT` (default: 3000)
+
+**Build:**
+- Gemfile at `Gemfile` with versions pinned to `~>` ranges
+- Gemfile.lock present and committed
+- `.ruby-version` pinned to 3.3.5
+- Dockerfile: Multi-stage build (build + runtime stages) in `.dockerignore`
+- `.dockerignore` present to exclude development files
+
+**Rails Environment Config:**
+- `config/environments/development.rb` - Development settings
+- `config/environments/test.rb` - Test settings
+- `config/environments/production.rb` - Production settings
+  - `config.assume_ssl = true` (Kamal proxy handles SSL termination)
+  - `config.force_ssl` disabled in favor of proxy-handled SSL
+
+## Database
+
+| Database | File | Purpose |
+|----------|------|---------|
+| Primary | `storage/production.sqlite3` | Application data (newspapers, editions, stories, comments, characters) |
+| Cache | `storage/production_cache.sqlite3` | Solid Cache store |
+| Queue | `storage/production_queue.sqlite3` | Solid Queue job storage |
+| Cable | `storage/production_cable.sqlite3` | Solid Cable pub/sub for Action Cable |
+
+**Connection Pool:**
+- Max connections: 5 (configurable via `RAILS_MAX_THREADS`)
+- Timeout: 5 seconds
+- Configured at `config/database.yml`
+
+## Background Processing
+
+- **Framework:** Solid Queue 1.4.0 (SQLite-backed)
+- **Config:** `config/queue.yml`
+- **Dispatcher:** 1 process, 500-job batches, 1s polling interval
+- **Workers:** 3 threads, 1 process by default (scaled via `JOB_CONCURRENCY` env var)
+- **Deployment:** Runs inside Puma process (single-server) via `SOLID_QUEUE_IN_PUMA=true`
+- **Recurring jobs:** `config/recurring.yml` - `SolidQueue::Job.clear_finished_in_batches` every hour at :12
+
+## Caching
+
+- **Framework:** Solid Cache 1.0.10 (SQLite-backed)
+- **Config:** `config/cache.yml`
+- **Max size:** 256 MB
+- **Development/test:** In-process memory cache (Solid Cache not activated)
+- **Production:** Solid Cache with SQLite backing
+- **Fragment caching:** Enabled in production (`config.action_controller.perform_caching = true`)
+- **HTTP caching:** Static assets cached via Thruster with far-future expiry (1 year digest-stamped)
+
+## Platform Requirements
 
 **Development:**
-- `web-console` 4.3.0 — in-browser Rails console on error pages
-- `debug` 1.11.1 — Ruby debugger
+- Ruby 3.3.5
+- Bundler 2.5.16
+- SQLite 3.8.0+
+- libvips (for image processing)
+- Docker (optional, for local containerization)
 
-## Build & Tooling
+**Production:**
+- Docker (required)
+- Deployment via Kamal 2 to Linux server
+- Server: Ubuntu Linux (deployed to 44.250.45.80)
+- Port: 3000 (Puma), proxied via Thruster on HTTPS (SSL via Let's Encrypt)
+- Persistent storage volume for SQLite databases (`zeitgeist_press_storage:/rails/storage`)
 
-- **No Node.js / npm** — importmap-rails eliminates the need for a JavaScript build pipeline
-- **Rake** 13.4.2 — task runner (`bin/rake`)
-- **Bootsnap** 1.24.3 — boot time cache; precompiled in Docker build for both gems and app code
-- **RuboCop** 1.86.1 with `rubocop-rails-omakase` 1.1.0 — linting/style enforcement; config at `.rubocop.yml`
-- `bin/dev` — local development launcher
-- `bin/ci` — CI helper script
-- `bin/brakeman`, `bin/bundler-audit`, `bin/rubocop` — binstubs for security/lint tools
+## CI/CD
 
-## Infrastructure
-
-- **Docker** — production container; multi-stage build (build + runtime stages); base image `ruby:3.3.5-slim`
-  - Dockerfile at project root
-  - jemalloc (`libjemalloc2`) enabled via `LD_PRELOAD` for reduced memory usage
-  - libvips installed for image processing
-  - Non-root user `rails` (uid/gid 1000)
-  - Exposes port 80; started via `thruster`
-- **Kamal 2** — deployment orchestration; config at `config/deploy.yml`
-  - Target: single VPS (placeholder IP `192.168.0.1`)
-  - Container registry: `localhost:5555` (local registry placeholder)
-  - Persistent volume: `zeitgeist_press_storage:/rails/storage` (SQLite files + Active Storage)
-  - Builder arch: `amd64`
-  - Secrets sourced from `.kamal/secrets`
-- **GitHub Actions** — CI pipeline at `.github/workflows/ci.yml`
-  - Jobs: `scan_ruby` (Brakeman + bundler-audit), `scan_js` (importmap audit), `lint` (RuboCop), `test` (minitest), `system-test` (Capybara/Selenium)
-  - Triggers: push to `main`, all pull requests
-  - `ruby/setup-ruby@v1` with `bundler-cache: true`
-  - System test screenshots uploaded as artifacts on failure
-- **Dependabot** — weekly updates for Bundler and GitHub Actions (`.github/dependabot.yml`)
-
-## Notable Config
-
-- `config/database.yml` — four SQLite databases in production: `production.sqlite3`, `production_cache.sqlite3`, `production_queue.sqlite3`, `production_cable.sqlite3`
-- `config/puma.rb` — 3 threads default; `SOLID_QUEUE_IN_PUMA=true` runs Solid Queue inside Puma
-- `config/queue.yml` — Solid Queue: 1 dispatcher (500 batch), 3 worker threads, `JOB_CONCURRENCY` env var
-- `config/cable.yml` — Solid Cable in production; async adapter in development
-- `config/cache.yml` — Solid Cache
-- `config/recurring.yml` — one recurring job in production: `SolidQueue::Job.clear_finished_in_batches` every hour at minute 12
-- `config/storage.yml` — Active Storage on local disk; S3/GCS configs commented out
-- `config/importmap.rb` — pins Turbo, Stimulus, Alpine.js 3.15.12
-- `config/deploy.yml` — Kamal deploy config; `RAILS_MASTER_KEY` injected as secret; `SOLID_QUEUE_IN_PUMA=true` set as clear env var
-- `config/credentials.yml.enc` — encrypted credentials (decrypted with `config/master.key`)
-- `.dockerignore` — present
-- `.gitattributes` — present
+- **CI:** GitHub Actions (`.github/workflows/ci.yml`)
+  - Runs on: `pull_request` and `push` to `main`
+  - Jobs:
+    - `scan_ruby`: Brakeman + Bundler-audit
+    - `scan_js`: Importmap audit
+    - `lint`: RuboCop style checks
+    - `test`: Minitest unit/integration tests
+    - `system-test`: Capybara system tests with Selenium
+  - Installs: libvips for CI system tests
+- **Dependabot:** Weekly automated updates for Bundler and GitHub Actions (`.github/dependabot.yml`)
 
 ---
 
-*Stack analysis: 2026-05-10*
+*Stack analysis: 2026-07-05*
