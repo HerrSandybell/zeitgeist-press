@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_05_13_192557) do
+ActiveRecord::Schema[8.1].define(version: 2026_07_12_231625) do
   create_table "characters", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.string "emoji", null: false
@@ -50,6 +50,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_05_13_192557) do
     t.string "name"
     t.string "print_location"
     t.string "tagline"
+    t.datetime "updated_at", null: false
+  end
+
+  create_table "settings", force: :cascade do |t|
+    t.text "anthropic_api_key"
+    t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
   end
 

@@ -15,7 +15,7 @@ class EditionTest < ActiveSupport::TestCase
     edition.day = 1
     assert_predicate edition, :valid?
 
-    edition.day = 90
+    edition.day = 91
     assert_predicate edition, :valid?
   end
 
@@ -23,14 +23,14 @@ class EditionTest < ActiveSupport::TestCase
     edition = editions(:one)
     edition.day = 0
     assert_not edition.valid?
-    assert_includes edition.errors[:day], "must be in 1..90"
+    assert_includes edition.errors[:day], "must be in 1..91"
   end
 
-  test "is invalid with day above 90" do
+  test "is invalid with day above 91" do
     edition = editions(:one)
-    edition.day = 91
+    edition.day = 92
     assert_not edition.valid?
-    assert_includes edition.errors[:day], "must be in 1..90"
+    assert_includes edition.errors[:day], "must be in 1..91"
   end
 
   test "is invalid without year" do

@@ -1,0 +1,2 @@
+# No fixture rows: Setting is a singleton created on first access.
+# Tests that need one create it explicitly.
