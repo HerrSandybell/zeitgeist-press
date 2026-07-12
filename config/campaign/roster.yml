@@ -1,0 +1,17 @@
+# The recurring comment cast. The linter warns when a generated comment
+# names a character outside this roster, and requires at least one
+# street-level voice per edition.
+characters:
+  - { name: Thames Grimsley, emoji: "⚓", street_level: false }
+  - { name: Rock Rackus, emoji: "🎸", street_level: false }
+  - { name: Barb, emoji: "🍺", street_level: true }
+  - { name: Bartholomew Pryce, emoji: "🗞️", street_level: false }
+  - { name: Morgan Cippiano, emoji: "🌹", street_level: false }
+  - { name: '"Windfall"', emoji: "🌬️", street_level: false }
+  - { name: Marta Sholt, emoji: "🏭", street_level: true }
+  - { name: Oswin Crabbe, emoji: "🧹", street_level: true }
+  - { name: Elspeth Vane, emoji: "🧤", street_level: false }
+  - { name: Donat Fisk, emoji: "⚙️", street_level: false }
+  - { name: Pell, emoji: "🐟", street_level: true }
+  - { name: Sister Alaine, emoji: "✝️", street_level: false }
+  - { name: Kvarti Gorbatiy, emoji: "🪨", street_level: false }
