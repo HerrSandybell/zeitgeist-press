@@ -21,6 +21,10 @@ Rails.application.routes.draw do
     end
   end
 
+  namespace :gm do
+    resource :settings, only: [ :show, :update ]
+  end
+
   resource :theme, only: [:update]
 
   root "editions#show_current"

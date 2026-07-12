@@ -1,0 +1,33 @@
+<section class="gm-settings">
+  <h1>GM Settings</h1>
+
+  <% if flash[:notice] %>
+    <p class="gm-flash gm-flash--notice"><%= flash[:notice] %></p>
+  <% end %>
+  <% if flash[:alert] %>
+    <p class="gm-flash gm-flash--alert"><%= flash[:alert] %></p>
+  <% end %>
+
+  <h2>Anthropic API key</h2>
+  <p>
+    <% if @setting.api_key_configured? %>
+      Configured — ends in <code><%= @setting.anthropic_api_key.last(4) %></code>
+    <% else %>
+      Not configured. Edition generation is unavailable until a key is saved.
+    <% end %>
+  </p>
+
+  <%= form_with url: gm_settings_path, method: :patch, scope: :setting do |f| %>
+    <div>
+      <%= f.label :anthropic_api_key, "New API key" %>
+      <%= f.password_field :anthropic_api_key, autocomplete: "off" %>
+    </div>
+    <div>
+      <label>
+        <%= f.check_box :clear_api_key %>
+        Clear the stored key
+      </label>
+    </div>
+    <%= f.submit "Save" %>
+  <% end %>
+</section>
