@@ -23,6 +23,7 @@ Rails.application.routes.draw do
 
   namespace :gm do
     resource :settings, only: [ :show, :update ]
+    resource :import, only: [ :new, :create ]
     resources :editions, only: [ :index, :new, :create, :show ] do
       member do
         post :publish
