@@ -22,6 +22,8 @@ class EditionGenerationJob < ApplicationJob
       DraftPersister.persist!(edition, payload)
       edition.update!(generation_status: "ready")
       broadcast_status(edition)
+      # Full-page refresh so the finished draft renders with lint results.
+      Turbo::StreamsChannel.broadcast_refresh_to([ edition, :generation ])
     rescue EditionGenerator::Error, AnthropicClient::Error, ActiveRecord::RecordInvalid => e
       retry if attempts < MAX_ATTEMPTS
 

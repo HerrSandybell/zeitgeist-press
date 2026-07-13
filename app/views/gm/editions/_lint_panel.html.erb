@@ -1,0 +1,15 @@
+<div id="edition_<%= edition.id %>_lint" class="lint-panel">
+  <% if lint.nil? %>
+    <p>Linter runs once the draft has stories.</p>
+  <% elsif lint.violations.empty? %>
+    <p class="lint-panel__clean">Linter: clean.</p>
+  <% else %>
+    <ul>
+      <% lint.violations.each do |violation| %>
+        <li class="lint-violation lint-violation--<%= violation.severity %>">
+          <strong><%= violation.severity %></strong> · <%= violation.message %>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+</div>

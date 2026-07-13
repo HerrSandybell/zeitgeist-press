@@ -1,0 +1,15 @@
+<% articles, ads = stories.partition { |s| !s.advertisement? } %>
+
+<div class="front-page-grid">
+  <% articles.each do |story| %>
+    <%= render StoryComponent.new(story: story) %>
+  <% end %>
+</div>
+
+<% if ads.any? %>
+  <div class="front-page-grid advertisements-grid">
+    <% ads.each do |story| %>
+      <%= render StoryComponent.new(story: story) %>
+    <% end %>
+  </div>
+<% end %>

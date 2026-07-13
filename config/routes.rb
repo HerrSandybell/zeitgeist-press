@@ -23,6 +23,15 @@ Rails.application.routes.draw do
 
   namespace :gm do
     resource :settings, only: [ :show, :update ]
+    resources :editions, only: [ :index, :new, :create, :show ] do
+      member do
+        post :publish
+        post :retry_generation
+      end
+      collection do
+        get :derived_phase
+      end
+    end
   end
 
   resource :theme, only: [:update]

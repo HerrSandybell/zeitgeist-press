@@ -1,0 +1,93 @@
+<section class="gm-wizard"
+         data-controller="wizard"
+         data-wizard-phase-url-value="<%= derived_phase_gm_editions_path %>">
+  <h1>New Edition</h1>
+
+  <% if @spec.errors.any? %>
+    <div class="gm-flash gm-flash--alert">
+      <ul>
+        <% @spec.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <%= form_with model: @spec, url: gm_editions_path, scope: :edition_spec do |f| %>
+    <fieldset data-wizard-target="step">
+      <legend>1 · Masthead</legend>
+
+      <div>
+        <%= f.label :newspaper_id, "Newspaper" %>
+        <%= f.select :newspaper_id, @newspapers.map { |n| [ n.name, n.id ] } %>
+      </div>
+
+      <div>
+        <%= f.label :year %>
+        <%= f.number_field :year, data: { action: "change->wizard#refreshPhase" } %>
+        <%= f.label :season %>
+        <%= f.select :season, Edition.seasons.keys.map { |s| [ s.capitalize, s ] },
+              {}, data: { action: "change->wizard#refreshPhase" } %>
+        <%= f.label :day %>
+        <%= f.number_field :day, in: 1..91, data: { action: "change->wizard#refreshPhase" } %>
+      </div>
+
+      <div>
+        <%= f.label :volume %>
+        <%= f.number_field :volume %>
+        <%= f.label :issue_number %>
+        <%= f.number_field :issue_number %>
+      </div>
+
+      <div>
+        <%= f.label :attention_bar, "Attention bar (optional)" %>
+        <%= f.text_field :attention_bar %>
+      </div>
+
+      <div class="gm-wizard__phase">
+        Campaign phase (from date): <strong data-wizard-target="phaseDisplay">—</strong>
+        <%= f.label :phase_override, "Override" %>
+        <%= f.select :phase_override, [ [ "Use derived phase", "" ] ] + (1..7).map { |p| [ "Phase #{p}", p ] } %>
+      </div>
+
+      <button type="button" data-action="wizard#next">Next: stories</button>
+    </fieldset>
+
+    <fieldset data-wizard-target="step" hidden>
+      <legend>2 · Stories</legend>
+
+      <div data-wizard-target="storyRows">
+        <div class="gm-wizard__story-row" data-story-row>
+          <select name="edition_spec[stories][][story_type]">
+            <% EditionSpec::STORY_TYPES.each do |type| %>
+              <option value="<%= type %>"><%= type %></option>
+            <% end %>
+          </select>
+          <textarea name="edition_spec[stories][][prompt]"
+                    placeholder="What should this story cover? Leave blank to let the paper invent it."></textarea>
+          <button type="button" data-action="wizard#removeStory">Remove</button>
+        </div>
+      </div>
+
+      <button type="button" data-action="wizard#addStory">Add story</button>
+
+      <template data-wizard-target="template">
+        <div class="gm-wizard__story-row" data-story-row>
+          <select name="edition_spec[stories][][story_type]">
+            <% EditionSpec::STORY_TYPES.each do |type| %>
+              <option value="<%= type %>"><%= type %></option>
+            <% end %>
+          </select>
+          <textarea name="edition_spec[stories][][prompt]"
+                    placeholder="What should this story cover? Leave blank to let the paper invent it."></textarea>
+          <button type="button" data-action="wizard#removeStory">Remove</button>
+        </div>
+      </template>
+
+      <div class="gm-wizard__nav">
+        <button type="button" data-action="wizard#prev">Back</button>
+        <%= f.submit "Generate edition" %>
+      </div>
+    </fieldset>
+  <% end %>
+</section>

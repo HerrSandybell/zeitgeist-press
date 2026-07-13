@@ -1,6 +1,6 @@
 class EditionsController < ApplicationController
   def show
-    @edition = Edition.includes(:newspaper).find(params[:id])
+    @edition = Edition.includes(:newspaper).where(published: true).find(params[:id])
     load_stories
     @characters = Character.order(:name)
   end
