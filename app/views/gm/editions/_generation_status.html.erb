@@ -1,0 +1,13 @@
+<div id="edition_<%= edition.id %>_generation_status"
+     class="generation-status generation-status--<%= edition.generation_status %>">
+  <% case edition.generation_status %>
+  <% when "pending" %>
+    <p>Queued for generation…</p>
+  <% when "generating" %>
+    <p>The presses are running — stories appear below as they finish.</p>
+  <% when "failed" %>
+    <p>Generation failed: <%= edition.generation_error %></p>
+  <% when "ready" %>
+    <p>Draft ready for review.</p>
+  <% end %>
+</div>
