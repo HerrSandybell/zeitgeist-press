@@ -25,6 +25,14 @@ class AnthropicClient
     raise ParseError, "response was not valid JSON: #{e.message}"
   end
 
+  # Non-streaming call for tool-use conversations; returns the SDK message
+  # (content blocks + stop_reason).
+  def converse(request)
+    sdk.messages.create(**request)
+  rescue Anthropic::Errors::APIError => e
+    raise Error, "Anthropic API error: #{e.message}"
+  end
+
   private
 
   def sdk

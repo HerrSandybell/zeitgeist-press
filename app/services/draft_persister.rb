@@ -29,14 +29,18 @@ class DraftPersister
         )
       end
 
-      payload.fetch("comments").each do |comment|
-        character = Character.find_or_create_by!(name: comment.fetch("character")) do |c|
-          c.emoji = comment["emoji"].presence || "🗣️"
-        end
-        edition.comments.create!(character: character, body: comment.fetch("body"))
-      end
+      write_comments!(edition, payload.fetch("comments"))
     end
 
     edition
+  end
+
+  def self.write_comments!(edition, comments)
+    comments.each do |comment|
+      character = Character.find_or_create_by!(name: comment.fetch("character")) do |c|
+        c.emoji = comment["emoji"].presence || "🗣️"
+      end
+      edition.comments.create!(character: character, body: comment.fetch("body"))
+    end
   end
 end

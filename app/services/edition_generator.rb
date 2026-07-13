@@ -55,6 +55,17 @@ class EditionGenerator
     }
   }.freeze
 
+  # The shared cache-first system prefix: stable blocks first, breakpoint on
+  # the last one, so every generation and revision call reads the campaign
+  # corpus at cache rates.
+  def self.system_blocks(newspaper)
+    [
+      { type: "text", text: PromptAssets.voice_for(newspaper) },
+      { type: "text", text: PromptAssets.setting_brief },
+      { type: "text", text: PromptAssets.reference, cache_control: { type: "ephemeral" } }
+    ]
+  end
+
   def initialize(client: nil)
     @client = client
   end
@@ -71,13 +82,7 @@ class EditionGenerator
     {
       model: DEFAULT_MODEL,
       max_tokens: MAX_TOKENS,
-      system_: [
-        { type: "text", text: PromptAssets.voice_for(spec.newspaper) },
-        { type: "text", text: PromptAssets.setting_brief },
-        # Breakpoint after the last stable block: everything above is
-        # byte-identical across generations of the same paper and caches.
-        { type: "text", text: PromptAssets.reference, cache_control: { type: "ephemeral" } }
-      ],
+      system_: self.class.system_blocks(spec.newspaper),
       messages: [ { role: "user", content: user_prompt(spec) } ],
       output_config: { format: { type: "json_schema", schema: EDITION_SCHEMA } }
     }

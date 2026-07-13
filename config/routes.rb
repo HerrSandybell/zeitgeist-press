@@ -32,6 +32,7 @@ Rails.application.routes.draw do
       collection do
         get :derived_phase
       end
+      resources :revisions, only: [ :create ]
     end
   end
 

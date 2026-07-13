@@ -71,15 +71,7 @@ module Gm
     def lint_for(edition)
       return nil if edition.stories.empty?
 
-      EditionLinter.new(edition, phase: effective_phase(edition))
-    end
-
-    def effective_phase(edition)
-      if edition.generation_spec.present?
-        EditionSpec.from_h(JSON.parse(edition.generation_spec)).effective_phase
-      else
-        CampaignPhase.derive(year: edition.year, season: edition.season, day: edition.day)
-      end
+      EditionLinter.new(edition, phase: edition.effective_phase)
     end
 
     def spec_params
