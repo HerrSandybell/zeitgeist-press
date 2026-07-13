@@ -94,8 +94,6 @@ class RevisionEngine
 
   private
 
-  attr_reader :client_override
-
   def client
     @client ||= AnthropicClient.new
   end
