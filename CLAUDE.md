@@ -69,6 +69,14 @@ Each newspaper edition contains several stories slotted into a fixed front page 
 - User accounts or authentication
 - Image handling
 
+## Definition of Done
+
+A change is not done until:
+
+- `bin/ci` exits 0 — rubocop, bundler-audit, importmap audit, brakeman, `bin/rails test`, seed replant
+- `bin/rails test:system` passes — needs a browser; if the local environment lacks one, it still runs in GitHub CI, so watch the PR checks and fix until green
+- Changed form fields, routes, or layouts have their matching system tests and fixtures updated in the same change
+
 ## Knowledge Base
 
 - `docs/solutions/` — documented solutions to past problems (bugs, best practices, workflow patterns), organized by category with YAML frontmatter (`module`, `tags`, `problem_type`). Relevant when implementing or debugging in a documented area.
