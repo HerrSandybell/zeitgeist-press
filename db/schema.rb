@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_07_13_034747) do
+ActiveRecord::Schema[8.1].define(version: 2026_07_13_120000) do
   create_table "characters", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.string "emoji", null: false
@@ -59,6 +59,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_07_13_034747) do
 
   create_table "newspapers", force: :cascade do |t|
     t.datetime "created_at", null: false
+    t.integer "founding_year"
     t.string "name"
     t.string "print_location"
     t.string "tagline"

@@ -19,11 +19,18 @@ module Gm
       { "Authorization" => ActionController::HttpAuthentication::Basic.encode_credentials("gm", "opensesame") }
     end
 
+    def valid_stories
+      [
+        { story_type: "major", prompt: "The Cauldron Hill disaster" },
+        { story_type: "secondary", prompt: "Guild vote" },
+        { story_type: "tertiary", prompt: "Weather" }
+      ]
+    end
+
     def valid_params(overrides = {})
       { edition_spec: {
         newspaper_id: @newspaper.id, year: 500, season: "autumn", day: 43,
-        volume: 3, issue_number: 102,
-        stories: [ { story_type: "major", prompt: "The Cauldron Hill disaster" } ]
+        stories: valid_stories
       }.merge(overrides) }
     end
 
@@ -56,6 +63,22 @@ module Gm
       assert_equal "major", spec["stories"].first["story_type"]
     end
 
+    test "create derives volume and issue number from the paper and date" do
+      post gm_editions_path, params: valid_params(year: 500, season: "autumn", day: 43), headers: auth
+
+      edition = Edition.order(:id).last
+      assert_equal @newspaper.volume_for(500), edition.volume
+      assert_equal @newspaper.issue_number_for(500, "autumn", 43), edition.issue_number
+    end
+
+    test "create ignores any volume or issue number a client tries to submit" do
+      post gm_editions_path, params: valid_params(volume: 999, issue_number: 999), headers: auth
+
+      edition = Edition.order(:id).last
+      assert_not_equal 999, edition.volume
+      assert_not_equal 999, edition.issue_number
+    end
+
     test "create with an invalid spec re-renders and enqueues nothing" do
       assert_no_enqueued_jobs do
         assert_no_difference "Edition.count" do
@@ -63,6 +86,40 @@ module Gm
         end
       end
       assert_response :unprocessable_entity
+    end
+
+    test "a masthead error re-renders with step 1 active" do
+      post gm_editions_path, params: valid_params(year: ""), headers: auth
+
+      assert_response :unprocessable_entity
+      assert_select ".gm-wizard[data-wizard-initial-step-value='0']"
+    end
+
+    test "a composition error with valid masthead re-renders with step 2 active" do
+      two_majors = valid_stories + [ { story_type: "major", prompt: "Second lead" } ]
+      post gm_editions_path, params: valid_params(stories: two_majors), headers: auth
+
+      assert_response :unprocessable_entity
+      assert_select ".gm-wizard[data-wizard-initial-step-value='1']"
+    end
+
+    test "errors on both steps land on step 1" do
+      post gm_editions_path, params: valid_params(year: "", stories: []), headers: auth
+
+      assert_response :unprocessable_entity
+      assert_select ".gm-wizard[data-wizard-initial-step-value='0']"
+    end
+
+    test "a masthead error preserves the submitted story prompts and ad rows" do
+      stories = valid_stories + [
+        { story_type: "advertisement", prompt: "Buy Dr. Pell's Tonic" }
+      ]
+      post gm_editions_path, params: valid_params(year: "", stories: stories), headers: auth
+
+      assert_response :unprocessable_entity
+      assert_select "textarea", text: "The Cauldron Hill disaster"
+      assert_select "textarea", text: "Buy Dr. Pell's Tonic"
+      assert_select "[data-wizard-target='adRows'] [data-ad-row]", count: 1
     end
 
     test "phase override is carried into the stored spec" do
@@ -134,6 +191,63 @@ module Gm
     test "gm draft page renders for an unpublished edition" do
       get gm_edition_path(editions(:draft)), headers: auth
       assert_response :success
+    end
+
+    test "the workbench shows a generation-inputs section when a spec was recorded" do
+      post gm_editions_path, params: valid_params, headers: auth
+      edition = Edition.order(:id).last
+
+      get gm_edition_path(edition), headers: auth
+      assert_select "details.gm-inputs summary", text: /Generation inputs/
+      assert_select ".gm-inputs__stories li", count: 3
+    end
+
+    test "the workbench omits the inputs section for an edition with no recorded spec" do
+      get gm_edition_path(editions(:draft)), headers: auth
+      assert_select "details.gm-inputs", count: 0
+    end
+
+    test "gm draft preview links overflow stories to the gm full-story route and hosts the overlay" do
+      get gm_edition_path(editions(:draft_with_story)), headers: auth
+
+      assert_response :success
+      assert_select "a.story-continued-link[href=?]", full_gm_story_path(stories(:draft_story))
+      assert_select ".overlay-frame turbo-frame#story-overlay"
+    end
+
+    test "new embeds a prefill suggestion from the paper's latest edition by recency" do
+      paper = Newspaper.create!(name: "Test Ledger")
+      paper.editions.create!(year: 500, season: "autumn", day: 10, volume: 4, issue_number: 20, published: true)
+      paper.editions.create!(year: 501, season: "spring", day: 5, volume: 4, issue_number: 21, published: false)
+
+      get new_gm_edition_path, headers: auth
+      entry = suggestions_json[paper.id.to_s]
+
+      assert_equal 501, entry["year"]
+      assert_equal "spring", entry["season"]
+      assert_equal 5, entry["day"]
+      assert_match(/No\. 21/, entry["label"])
+      assert_equal false, entry["published"]
+    end
+
+    test "a paper with no editions has no suggestion entry" do
+      paper = Newspaper.create!(name: "Empty Times")
+      get new_gm_edition_path, headers: auth
+      assert_nil suggestions_json[paper.id.to_s]
+    end
+
+    test "new sets prefill-on-connect true, a failed create sets it false" do
+      get new_gm_edition_path, headers: auth
+      assert_select ".gm-wizard[data-wizard-prefill-on-connect-value='true']"
+
+      post gm_editions_path, params: valid_params(year: ""), headers: auth
+      assert_select ".gm-wizard[data-wizard-prefill-on-connect-value='false']"
+    end
+
+    private
+
+    def suggestions_json
+      JSON.parse(css_select(".gm-wizard").first["data-wizard-suggestions-value"])
     end
   end
 end

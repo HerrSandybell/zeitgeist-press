@@ -1,0 +1,20 @@
+<details class="gm-inputs">
+  <summary>Generation inputs</summary>
+
+  <dl class="gm-inputs__list">
+    <dt>Newspaper</dt><dd><%= spec.newspaper.name %></dd>
+    <dt>Date</dt><dd><%= spec.day.ordinalize %> of <%= spec.season.capitalize %>, <%= spec.year %></dd>
+    <dt>Volume / Issue</dt><dd>Vol. <%= spec.volume %>, No. <%= spec.issue_number %></dd>
+    <dt>Campaign phase</dt><dd><%= spec.effective_phase %><%= " (override)" if spec.phase_override %></dd>
+    <dt>Attention bar</dt><dd><%= spec.attention_bar.presence || "—" %></dd>
+  </dl>
+
+  <ol class="gm-inputs__stories">
+    <% spec.stories.each do |story| %>
+      <li>
+        <span class="gm-inputs__type"><%= story.story_type %></span>
+        <span class="gm-inputs__prompt"><%= story.prompt.presence || "(no prompt — invented by the paper)" %></span>
+      </li>
+    <% end %>
+  </ol>
+</details>

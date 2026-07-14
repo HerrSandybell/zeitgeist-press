@@ -1,7 +1,15 @@
+Newspaper.sync_from_voice_files!
+
+# Founding years drive volume numbering (volume = year − founding_year), chosen
+# to reproduce each paper's masthead: the old Flint Tribune reads Vol. CXLII in
+# Spring 500, the young Pryce of Progress reads Vol. II in Spring 501.
+Newspaper.find_by(name: "Flint Tribune")&.update!(founding_year: 358)
+
 newspaper = Newspaper.find_or_create_by!(name: "Pryce of Progress")
 newspaper.update!(
   tagline:        "What the Tribune Will Not Tell You — Twice a Week, Sometimes Thrice",
-  print_location: "Printed in Bosum Strand"
+  print_location: "Printed in Bosum Strand",
+  founding_year:  499
 )
 
 edition = newspaper.editions.find_or_create_by!(volume: 2, issue_number: 98) do |e|

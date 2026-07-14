@@ -1,25 +1,55 @@
 require "test_helper"
 
 class EditionSpecTest < ActiveSupport::TestCase
+  def valid_stories
+    [
+      { story_type: "major", prompt: "The Cauldron Hill disaster" },
+      { story_type: "secondary", prompt: "Guild vote" },
+      { story_type: "tertiary", prompt: "Weather" },
+      { story_type: "advertisement", prompt: "" }
+    ]
+  end
+
   def valid_attributes
     {
       newspaper_id: newspapers(:one).id,
       year: 500, season: "autumn", day: 43, volume: 2, issue_number: 99,
-      stories: [
-        { story_type: "major", prompt: "The Cauldron Hill disaster" },
-        { story_type: "advertisement", prompt: "" }
-      ]
+      stories: valid_stories
     }
   end
 
-  test "valid with metadata and typed stories" do
+  test "valid with the fixed front-page composition" do
     assert_predicate EditionSpec.new(valid_attributes), :valid?
   end
 
-  test "invalid without stories" do
-    spec = EditionSpec.new(valid_attributes.merge(stories: []))
+  test "valid with three ads (within cap) and zero ads" do
+    ads = valid_stories.first(3) + Array.new(3) { { story_type: "advertisement", prompt: "" } }
+    assert_predicate EditionSpec.new(valid_attributes.merge(stories: ads)), :valid?
+
+    no_ads = valid_stories.first(3)
+    assert_predicate EditionSpec.new(valid_attributes.merge(stories: no_ads)), :valid?
+  end
+
+  test "invalid with two major stories, error names the type" do
+    two_majors = valid_stories + [ { story_type: "major", prompt: "Second lead" } ]
+    spec = EditionSpec.new(valid_attributes.merge(stories: two_majors))
     assert_not spec.valid?
-    assert_match(/at least one story/, spec.errors[:stories].join)
+    assert_match(/major/, spec.errors[:stories].join)
+  end
+
+  test "invalid when a required article slot is missing" do
+    without_secondary = valid_stories.reject { |s| s[:story_type] == "secondary" }
+    spec = EditionSpec.new(valid_attributes.merge(stories: without_secondary))
+    assert_not spec.valid?
+    assert_match(/secondary/, spec.errors[:stories].join)
+  end
+
+  test "invalid with six advertisements, valid with five" do
+    six_ads = valid_stories.first(3) + Array.new(6) { { story_type: "advertisement", prompt: "" } }
+    assert_not EditionSpec.new(valid_attributes.merge(stories: six_ads)).valid?
+
+    five_ads = valid_stories.first(3) + Array.new(5) { { story_type: "advertisement", prompt: "" } }
+    assert_predicate EditionSpec.new(valid_attributes.merge(stories: five_ads)), :valid?
   end
 
   test "invalid with unknown story type" do
@@ -29,8 +59,8 @@ class EditionSpecTest < ActiveSupport::TestCase
   end
 
   test "blank story rows from the wizard are dropped" do
-    spec = EditionSpec.new(valid_attributes.merge(stories: valid_attributes[:stories] + [ { story_type: "", prompt: "" } ]))
-    assert_equal 2, spec.stories.size
+    spec = EditionSpec.new(valid_attributes.merge(stories: valid_stories + [ { story_type: "", prompt: "" } ]))
+    assert_equal 4, spec.stories.size
   end
 
   test "derives the phase from the date" do

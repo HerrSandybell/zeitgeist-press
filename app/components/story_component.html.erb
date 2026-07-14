@@ -38,7 +38,7 @@
     <a class="story-continued-link"
        data-overflow-target="link"
        data-turbo-frame="story-overlay"
-       href="<%= full_story_path(@story) %>"
+       href="<%= continued_link_path %>"
        hidden>Continued on page <%= @story.continued_page %> »</a>
   <% end %>
 </article>

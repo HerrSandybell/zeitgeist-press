@@ -17,6 +17,12 @@ orphan:
   headline: An Orphaned Story
   body: This story has no edition yet.
 
+draft_story:
+  edition: draft_with_story
+  story_type: major
+  headline: A Draft Lead
+  body: The full text of a story in an unpublished draft edition.
+
 tertiary_one:
   edition: one
   story_type: tertiary

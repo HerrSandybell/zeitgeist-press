@@ -2,8 +2,10 @@
 
 one:
   name: Pryce of Progress
+  founding_year: 499
 
 two:
   name: The Evening Post
   tagline: "All The News Worth Knowing"
   print_location: "Printed in Bosum Strand"
+  founding_year: 400

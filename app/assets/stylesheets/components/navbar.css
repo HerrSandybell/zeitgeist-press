@@ -15,6 +15,24 @@
   opacity: 0.5;
 }
 
+.site-navbar__actions {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.site-navbar__link {
+  color: #e8e4d8;
+  text-decoration: none;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  opacity: 0.7;
+}
+
+.site-navbar__link:hover {
+  opacity: 1;
+}
+
 .site-navbar select {
   background: transparent;
   color: #e8e4d8;

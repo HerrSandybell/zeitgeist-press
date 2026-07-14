@@ -14,11 +14,11 @@ class EditionGenerator
     headline: { type: "string" },
     body: { type: "string", description: "Plain prose with paragraph breaks. No HTML, no markdown." },
     supertitle: { type: %w[string null] },
-    subtitle: { type: %w[string null] },
-    author: { type: %w[string null] },
+    subtitle: { type: %w[string null], maxLength: 90, description: "A single short deck line — one clause, ~8-12 words. Not a chain of em-dash-joined phrases." },
+    author: { type: %w[string null], description: "The reporter's name only, with no 'By' prefix." },
     quote: { type: %w[string null], description: "A pull quote lifted verbatim from the body, or null" },
     quote_origin: { type: %w[string null] },
-    summary_ticker: { type: %w[string null], description: "Em-dash-delimited bulletin fragments; major story only" }
+    summary_ticker: { type: %w[string null], maxLength: 140, description: "Major story only. Two or three short em-dash fragments, ~15 words total — a bulletin strip, not a recap of the story." }
   }.freeze
 
   EDITION_SCHEMA = {
@@ -99,9 +99,16 @@ class EditionGenerator
       masthead_section(spec),
       spoiler_section(spec),
       stories_section(spec),
+      deck_discipline_section,
       comments_section,
       recent_editions_digest(spec)
     ].compact.join("\n\n")
+  end
+
+  def deck_discipline_section
+    "Keep the decks tight. A story's subtitle is one short line of about ten words — never a chain of em-dash clauses. " \
+      "The major story's summary_ticker is a bulletin strip of two or three short fragments, about fifteen words total, " \
+      "not a recap of the story. Prefer null over padding either field."
   end
 
   def masthead_section(spec)

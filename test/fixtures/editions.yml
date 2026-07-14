@@ -18,6 +18,15 @@ draft:
   issue_number: 101
   published: false
 
+draft_with_story:
+  newspaper: one
+  year: 500
+  season: autumn
+  day: 44
+  volume: 3
+  issue_number: 100
+  published: false
+
 two:
   newspaper: two
   year: 2025
