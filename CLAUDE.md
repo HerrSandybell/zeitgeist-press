@@ -69,6 +69,11 @@ Each newspaper edition contains several stories slotted into a fixed front page 
 - User accounts or authentication
 - Image handling
 
+## Knowledge Base
+
+- `docs/solutions/` — documented solutions to past problems (bugs, best practices, workflow patterns), organized by category with YAML frontmatter (`module`, `tags`, `problem_type`). Relevant when implementing or debugging in a documented area.
+- `CONCEPTS.md` — shared domain vocabulary (entities, named processes, status concepts). Relevant when orienting to the codebase or discussing domain concepts.
+
 <!-- GSD:project-start source:PROJECT.md -->
 ## Project
 
