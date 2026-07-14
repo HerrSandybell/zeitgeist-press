@@ -57,13 +57,12 @@ class GmAuthoringTest < ApplicationSystemTestCase
     fill_in "Year", with: 500
     select "Autumn", from: "Season"
     fill_in "Day", with: 43
-    fill_in "Volume", with: 9
-    fill_in "Issue number", with: 900
 
     click_on "Next: stories"
 
-    find("select[name='edition_spec[stories][][story_type]']").select "major"
-    find("textarea[name='edition_spec[stories][][prompt]']").set("The peace summit and its consequences")
+    # Volume and issue number are derived from the paper and date; the major
+    # slot's story_type is fixed, so we only supply its prompt.
+    fill_in "What should this major story cover? (optional)", with: "The peace summit and its consequences"
 
     click_on "Generate edition"
     assert_current_path(%r{/gm/editions/\d+}, wait: 5)
