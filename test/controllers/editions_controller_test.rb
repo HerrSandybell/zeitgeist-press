@@ -26,7 +26,7 @@ class EditionsControllerTest < ActionDispatch::IntegrationTest
     tertiary      = stories(:tertiary_one)
     advertisement = stories(:ad_one)
 
-    positions = [major, secondary, tertiary, advertisement].map do |s|
+    positions = [ major, secondary, tertiary, advertisement ].map do |s|
       response.body.index(s.headline)
     end
     assert positions.all?, "Expected all four headlines to appear in response body"

@@ -10,8 +10,8 @@ Rails.application.routes.draw do
   # get "service-worker" => "rails/pwa#service_worker", as: :pwa_service_worker
 
   resources :newspapers, only: [] do
-    resources :editions, only: [:show] do
-      resources :comments, only: [:create]
+    resources :editions, only: [ :show ] do
+      resources :comments, only: [ :create ]
     end
   end
 
@@ -41,7 +41,7 @@ Rails.application.routes.draw do
     end
   end
 
-  resource :theme, only: [:update]
+  resource :theme, only: [ :update ]
 
   root "editions#show_current"
 end
