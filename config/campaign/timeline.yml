@@ -1,0 +1,26 @@
+# Maps in-world date ranges to campaign phases 1-7.
+# Ranges are inclusive and contiguous; `from`/`to` are [year, season, day].
+# Curated from app/prompts/reference.md "Campaign Timeline"; adjust boundaries
+# here as your campaign diverges from the module timeline.
+phases:
+  - phase: 1 # The calm before the launch
+    from: { year: 500, season: spring, day: 1 }
+    to: { year: 500, season: summer, day: 59 }
+  - phase: 2 # Coaltongue & peace talks (launch ~68th of Summer)
+    from: { year: 500, season: summer, day: 60 }
+    to: { year: 500, season: summer, day: 91 }
+  - phase: 3 # Industrial unrest & the Cauldron Hill disaster
+    from: { year: 500, season: autumn, day: 1 }
+    to: { year: 500, season: autumn, day: 91 }
+  - phase: 4 # Terror in Flint & the colossus
+    from: { year: 500, season: winter, day: 1 }
+    to: { year: 501, season: spring, day: 91 }
+  - phase: 5 # Pemberton exposed; colossus crosses the continent
+    from: { year: 501, season: summer, day: 1 }
+    to: { year: 501, season: summer, day: 91 }
+  - phase: 6 # Ring investigation; the Great Eclipse; Obscurati named
+    from: { year: 501, season: autumn, day: 1 }
+    to: { year: 501, season: winter, day: 91 }
+  - phase: 7 # Occupation and liberation of Flint; Axis Island
+    from: { year: 502, season: spring, day: 1 }
+    to: { year: 502, season: winter, day: 91 }

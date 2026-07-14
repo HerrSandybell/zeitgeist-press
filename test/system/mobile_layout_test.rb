@@ -78,7 +78,7 @@ class MobileLayoutTest < ApplicationSystemTestCase
       "window.getComputedStyle(document.querySelector('article.story-cutout')).transform"
     )
     # CSS 'transform: none' computes to 'none' or the identity matrix
-    assert_includes ["none", "matrix(1, 0, 0, 1, 0, 0)"], transform
+    assert_includes [ "none", "matrix(1, 0, 0, 1, 0, 0)" ], transform
   end
 
   test "story overlay cutout body is single-column on mobile" do

@@ -1,0 +1,25 @@
+<section class="gm-editions">
+  <h1>Editions</h1>
+
+  <p>
+    <%= link_to "New edition", new_gm_edition_path %> ·
+    <%= link_to "Import Desktop JSON", new_gm_import_path %> ·
+    <%= link_to "GM settings", gm_settings_path %>
+  </p>
+
+  <table class="gm-editions__table">
+    <thead>
+      <tr><th>Edition</th><th>Newspaper</th><th>Status</th><th>Published</th></tr>
+    </thead>
+    <tbody>
+      <% @editions.each do |edition| %>
+        <tr>
+          <td><%= link_to edition.label, gm_edition_path(edition) %></td>
+          <td><%= edition.newspaper.name %></td>
+          <td><%= edition.generation_status %></td>
+          <td><%= edition.published? ? "published" : "draft" %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</section>

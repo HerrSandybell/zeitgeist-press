@@ -1,0 +1,21 @@
+<section class="gm-import">
+  <h1>Import a Desktop Edition</h1>
+
+  <% if flash[:alert] %>
+    <p class="gm-flash gm-flash--alert"><%= flash[:alert] %></p>
+  <% end %>
+
+  <p>Paste the JSON payload exported from the Claude Desktop project. The edition lands as an unpublished draft and runs through the same linter as generated editions.</p>
+
+  <%= form_with url: gm_import_path, scope: :import do |f| %>
+    <div>
+      <%= f.label :newspaper_id, "Newspaper" %>
+      <%= f.select :newspaper_id, @newspapers.map { |n| [ n.name, n.id ] } %>
+    </div>
+    <div>
+      <%= f.label :payload, "Edition JSON" %>
+      <%= f.text_area :payload, rows: 20 %>
+    </div>
+    <%= f.submit "Import as draft" %>
+  <% end %>
+</section>

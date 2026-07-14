@@ -18,7 +18,8 @@ class StoryOverflowTest < ApplicationSystemTestCase
     assert_selector "div.overlay-frame.overlay-frame--open", wait: 5
     assert_selector "turbo-frame#story-overlay article.story-cutout"
     assert_selector ".story-cutout__masthead", text: /page/i
-    assert_text @long.headline
+    # Headlines render uppercase via text-transform, so match case-insensitively.
+    assert_text(/#{Regexp.escape(@long.headline)}/i)
   end
 
   test "pressing ESC closes the overlay" do

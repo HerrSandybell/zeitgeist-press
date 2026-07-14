@@ -2,7 +2,7 @@ require "test_helper"
 
 class SelectMenuComponentTest < ViewComponent::TestCase
   def theme_options
-    [["Yellow Sheets", ""], ["Broadsheet", "broadsheet"]]
+    [ [ "Yellow Sheets", "" ], [ "Broadsheet", "broadsheet" ] ]
   end
 
   test "renders a select with the given name" do

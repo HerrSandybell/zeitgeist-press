@@ -1,21 +1,7 @@
 <div class="newspaper-page">
   <%= render "masthead", edition: @edition %>
 
-  <% articles, ads = @stories.partition { |s| !s.advertisement? } %>
-
-  <div class="front-page-grid">
-    <% articles.each do |story| %>
-      <%= render StoryComponent.new(story: story) %>
-    <% end %>
-  </div>
-
-  <% if ads.any? %>
-    <div class="front-page-grid advertisements-grid">
-      <% ads.each do |story| %>
-        <%= render StoryComponent.new(story: story) %>
-      <% end %>
-    </div>
-  <% end %>
+  <%= render "front_page", stories: @stories %>
 </div>
 
 <section class="comment-section" data-controller="comment-thread">
@@ -48,11 +34,4 @@
   <% end %>
 </section>
 
-<div class="overlay-frame"
-     data-controller="overlay-frame"
-     data-action="turbo:frame-load@window->overlay-frame#show click->overlay-frame#close">
-  <turbo-frame id="story-overlay"
-               class="overlay-frame__frame"
-               data-overlay-frame-target="frame"
-               data-action="click->overlay-frame#stopPropagation"></turbo-frame>
-</div>
+<%= render "story_overlay" %>

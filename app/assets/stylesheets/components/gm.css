@@ -1,0 +1,284 @@
+/*
+ * GM workbench chrome — the authoring surface around the newspaper preview.
+ * Colors come only from the design tokens so the chrome tracks the theme
+ * contract; spacing uses the shared numeric scale.
+ */
+
+.gm-wizard,
+.gm-draft,
+.gm-editions,
+.gm-settings,
+.gm-import {
+  max-width: 60rem;
+  margin: 0 auto;
+  padding: var(--space-8) var(--space-6);
+  color: var(--color-ink);
+  font-family: var(--font-body);
+}
+
+.gm-wizard h1,
+.gm-draft h1,
+.gm-editions h1,
+.gm-settings h1,
+.gm-import h1 {
+  font-family: var(--font-headline);
+  border-bottom: var(--rule-width) solid var(--color-rule);
+  padding-bottom: var(--space-2);
+  margin-bottom: var(--space-6);
+}
+
+/* Forms */
+.gm-wizard fieldset,
+.gm-settings form,
+.gm-import form {
+  border: var(--rule-width) solid var(--color-rule);
+  background: var(--color-paper);
+  padding: var(--space-6);
+  margin-bottom: var(--space-4);
+}
+
+.gm-wizard legend {
+  font-family: var(--font-headline);
+  font-weight: 700;
+  padding: 0 var(--space-2);
+}
+
+.gm-wizard div,
+.gm-settings div,
+.gm-import div {
+  margin-bottom: var(--space-4);
+}
+
+.gm-wizard label,
+.gm-settings label,
+.gm-import label,
+.gm-wizard__slot label,
+.gm-wizard__ads > label {
+  display: inline-block;
+  margin-right: var(--space-2);
+  margin-bottom: var(--space-1);
+  color: var(--color-ink-muted);
+  font-size: 0.9rem;
+}
+
+.gm-wizard input,
+.gm-wizard select,
+.gm-wizard textarea,
+.gm-settings input,
+.gm-import textarea,
+.gm-import select {
+  border: var(--rule-width) solid var(--color-rule);
+  background: var(--color-paper);
+  color: var(--color-ink);
+  padding: var(--space-2);
+  font-family: inherit;
+  font-size: 0.95rem;
+}
+
+.gm-wizard textarea,
+.gm-import textarea {
+  width: 100%;
+  min-height: 3.5rem;
+}
+
+.gm-wizard button,
+.gm-wizard input[type="submit"],
+.gm-draft button,
+.gm-settings input[type="submit"],
+.gm-import input[type="submit"] {
+  border: var(--rule-width) solid var(--color-accent);
+  background: var(--color-accent);
+  color: var(--color-paper);
+  padding: var(--space-2) var(--space-4);
+  font-family: var(--font-body);
+  cursor: pointer;
+}
+
+.gm-wizard button[disabled],
+.gm-draft button[disabled] {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.gm-wizard button[type="button"] {
+  background: var(--color-paper);
+  color: var(--color-accent);
+}
+
+/* Wizard specifics */
+.gm-wizard__hint,
+.gm-wizard__reference,
+.gm-wizard__phase {
+  color: var(--color-ink-muted);
+  font-size: 0.9rem;
+}
+
+.gm-wizard__reference {
+  margin-top: var(--space-1);
+  font-style: italic;
+}
+
+.gm-wizard__slot {
+  margin-bottom: var(--space-4);
+}
+
+.gm-wizard__ad-row {
+  display: flex;
+  gap: var(--space-2);
+  align-items: flex-start;
+  margin-bottom: var(--space-2);
+}
+
+.gm-wizard__ad-row textarea {
+  flex: 1;
+}
+
+.gm-wizard__nav {
+  display: flex;
+  gap: var(--space-4);
+  justify-content: space-between;
+}
+
+/* Flash messages */
+.gm-flash {
+  border: var(--rule-width) solid var(--color-rule);
+  padding: var(--space-3) var(--space-4);
+  margin-bottom: var(--space-4);
+}
+
+.gm-flash--alert {
+  border-color: var(--color-error);
+  color: var(--color-error);
+}
+
+.gm-flash ul {
+  margin: 0;
+  padding-left: var(--space-6);
+}
+
+/* Draft workbench */
+.gm-draft__header {
+  margin-bottom: var(--space-6);
+}
+
+.gm-draft__header p {
+  color: var(--color-ink-muted);
+  font-size: 0.9rem;
+}
+
+.generation-status,
+.lint-panel,
+.gm-chat {
+  border: var(--rule-width) solid var(--color-rule);
+  background: var(--color-paper);
+  padding: var(--space-4);
+  margin-bottom: var(--space-4);
+}
+
+.generation-status--failed {
+  border-color: var(--color-error);
+  color: var(--color-error);
+}
+
+.lint-panel__clean {
+  color: var(--color-ink-muted);
+}
+
+.lint-panel ul {
+  margin: 0;
+  padding-left: var(--space-6);
+}
+
+.lint-violation--blocking {
+  color: var(--color-error);
+}
+
+.lint-violation--warning {
+  color: var(--color-ink-muted);
+}
+
+.gm-chat__messages {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+}
+
+.gm-chat__message {
+  border-left: 3px solid var(--color-rule);
+  padding-left: var(--space-3);
+}
+
+.gm-chat__message--assistant {
+  border-left-color: var(--color-accent);
+}
+
+.gm-chat__message strong {
+  display: block;
+  font-size: 0.8rem;
+  color: var(--color-ink-muted);
+}
+
+.gm-draft__preview {
+  border: var(--rule-width) solid var(--color-rule);
+  padding: var(--space-6);
+  margin-top: var(--space-6);
+}
+
+/* Generation inputs + prompt */
+.gm-inputs {
+  border: var(--rule-width) solid var(--color-rule);
+  background: var(--color-paper);
+  padding: var(--space-4);
+  margin-bottom: var(--space-4);
+}
+
+.gm-inputs summary {
+  cursor: pointer;
+  font-family: var(--font-headline);
+}
+
+.gm-inputs__list {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: var(--space-1) var(--space-4);
+  margin: var(--space-4) 0;
+}
+
+.gm-inputs__list dt {
+  color: var(--color-ink-muted);
+}
+
+.gm-inputs__list dd {
+  margin: 0;
+}
+
+.gm-inputs__stories {
+  margin: 0 0 var(--space-4);
+  padding-left: var(--space-6);
+}
+
+.gm-inputs__type {
+  color: var(--color-ink-muted);
+  text-transform: uppercase;
+  font-size: 0.8rem;
+  margin-right: var(--space-2);
+}
+
+/* Editions index table */
+.gm-editions__table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.gm-editions__table th,
+.gm-editions__table td {
+  border: var(--rule-width) solid var(--color-rule);
+  padding: var(--space-2) var(--space-3);
+  text-align: left;
+}
+
+.gm-editions__table th {
+  background: var(--color-paper);
+  font-family: var(--font-headline);
+}

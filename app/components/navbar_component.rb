@@ -4,6 +4,6 @@ class NavbarComponent < ViewComponent::Base
   end
 
   def theme_options
-    [["Yellow Sheets", ""], ["Broadsheet", "broadsheet"]]
+    [ [ "Yellow Sheets", "" ], [ "Broadsheet", "broadsheet" ] ]
   end
 end

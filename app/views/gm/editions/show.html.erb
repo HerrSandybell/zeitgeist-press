@@ -1,0 +1,65 @@
+<%= turbo_stream_from @edition, :generation %>
+
+<section class="gm-draft">
+  <header class="gm-draft__header">
+    <h1><%= @edition.newspaper.name %> — <%= @edition.label %></h1>
+    <p>
+      <%= link_to "All editions", gm_editions_path %>
+      <% if @edition.published? %>
+        · <%= link_to "View published page", newspaper_edition_path(@edition.newspaper, @edition) %>
+      <% end %>
+    </p>
+  </header>
+
+  <%= render "generation_status", edition: @edition %>
+
+  <% if @edition.generation_status == "failed" %>
+    <%= button_to "Retry generation", retry_generation_gm_edition_path(@edition), method: :post %>
+  <% end %>
+
+  <%= render "lint_panel", edition: @edition, lint: @lint %>
+
+  <% if @generation_spec %>
+    <%= render "generation_inputs", spec: @generation_spec %>
+  <% end %>
+
+  <% unless @edition.published? %>
+    <%= button_to "Publish edition", publish_gm_edition_path(@edition), method: :post,
+          disabled: @lint.nil? || !@lint.publishable? %>
+  <% end %>
+
+  <% if !@edition.published? && @edition.stories.any? %>
+    <section class="gm-chat">
+      <h2>Revision Chat</h2>
+      <div id="edition_<%= @edition.id %>_chat_messages" class="gm-chat__messages">
+        <%= render partial: "gm/editions/chat_message",
+              collection: @edition.chat_messages.order(:id), as: :message %>
+      </div>
+      <%= form_with url: gm_edition_revisions_path(@edition), scope: :chat_message do |f| %>
+        <%= f.text_area :body, rows: 2, placeholder: "Rework the headline of story 2…" %>
+        <%= f.submit "Send" %>
+      <% end %>
+    </section>
+  <% end %>
+
+  <div class="newspaper-page gm-draft__preview">
+    <%= render "editions/masthead", edition: @edition %>
+    <div id="edition_<%= @edition.id %>_preview_stories">
+      <%= render "editions/front_page", stories: ordered_stories(@edition),
+            full_path_for: ->(story) { full_gm_story_path(story) } %>
+    </div>
+  </div>
+
+  <%= render "editions/story_overlay" %>
+
+  <% if @edition.comments.any? %>
+    <section class="comment-section">
+      <h2 class="comment-section__heading">Readers Respond (preview)</h2>
+      <div class="comment-thread">
+        <%= render partial: "comments/comment",
+              collection: @edition.comments.includes(:character).order(:created_at),
+              as: :comment %>
+      </div>
+    </section>
+  <% end %>
+</section>

@@ -1,0 +1,16 @@
+<% full_path_for = local_assigns[:full_path_for] %>
+<% articles, ads = stories.partition { |s| !s.advertisement? } %>
+
+<div class="front-page-grid">
+  <% articles.each do |story| %>
+    <%= render StoryComponent.new(story: story, full_path: full_path_for&.call(story)) %>
+  <% end %>
+</div>
+
+<% if ads.any? %>
+  <div class="front-page-grid advertisements-grid">
+    <% ads.each do |story| %>
+      <%= render StoryComponent.new(story: story, full_path: full_path_for&.call(story)) %>
+    <% end %>
+  </div>
+<% end %>

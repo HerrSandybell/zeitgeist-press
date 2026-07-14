@@ -1,0 +1,105 @@
+<%
+  article_types = %w[major secondary tertiary]
+  article_prompt = ->(type) { @spec.stories.find { |s| s.story_type == type }&.prompt }
+  submitted_ads = @spec.stories.select { |s| s.story_type == "advertisement" }
+  max_ads = EditionSpec::SLOT_LIMITS["advertisement"].max
+%>
+<section class="gm-wizard"
+         data-controller="wizard"
+         data-wizard-phase-url-value="<%= derived_phase_gm_editions_path %>"
+         data-wizard-initial-step-value="<%= @initial_step %>"
+         data-wizard-max-ads-value="<%= max_ads %>"
+         data-wizard-suggestions-value="<%= @suggestions.to_json %>"
+         data-wizard-prefill-on-connect-value="<%= @prefill_on_connect %>">
+  <h1>New Edition</h1>
+
+  <% if @spec.errors.any? %>
+    <div class="gm-flash gm-flash--alert">
+      <ul>
+        <% @spec.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <%= form_with model: @spec, url: gm_editions_path, scope: :edition_spec do |f| %>
+    <fieldset data-wizard-target="step">
+      <legend>Step 1 of 2 · Masthead</legend>
+
+      <div>
+        <%= f.label :newspaper_id, "Newspaper" %>
+        <%= f.select :newspaper_id, @newspapers.map { |n| [ n.name, n.id ] },
+              {}, data: { action: "change->wizard#applySuggestion" } %>
+        <p class="gm-wizard__reference" data-wizard-target="referenceLine" hidden></p>
+      </div>
+
+      <div>
+        <%= f.label :year %>
+        <%= f.number_field :year, required: true, data: { action: "change->wizard#refreshPhase" } %>
+        <%= f.label :season %>
+        <%= f.select :season, Edition.seasons.keys.map { |s| [ s.capitalize, s ] },
+              {}, data: { action: "change->wizard#refreshPhase" } %>
+        <%= f.label :day %>
+        <%= f.number_field :day, in: 1..91, required: true, data: { action: "change->wizard#refreshPhase" } %>
+      </div>
+
+      <p class="gm-wizard__hint">
+        Volume and issue number are set automatically from the paper and date.
+      </p>
+
+      <div>
+        <%= f.label :attention_bar, "Attention bar (optional)" %>
+        <%= f.text_field :attention_bar %>
+      </div>
+
+      <div class="gm-wizard__phase">
+        Campaign phase (from date): <strong data-wizard-target="phaseDisplay">—</strong>
+        <%= f.label :phase_override, "Override (optional)" %>
+        <%= f.select :phase_override, [ [ "Use derived phase", "" ] ] + (1..7).map { |p| [ "Phase #{p}", p ] } %>
+      </div>
+
+      <button type="button" data-action="wizard#next">Next: stories</button>
+    </fieldset>
+
+    <fieldset data-wizard-target="step" hidden>
+      <legend>Step 2 of 2 · Stories</legend>
+
+      <p class="gm-wizard__hint">
+        A front page carries one major, one secondary, and one tertiary story, plus up to
+        <%= max_ads %> advertisements. Leave a prompt blank to let the paper invent it.
+      </p>
+
+      <div class="gm-wizard__slots">
+        <% article_types.each do |type| %>
+          <div class="gm-wizard__slot">
+            <label><%= type.capitalize %> story</label>
+            <input type="hidden" name="edition_spec[stories][][story_type]" value="<%= type %>">
+            <textarea name="edition_spec[stories][][prompt]"
+                      placeholder="What should this <%= type %> story cover? (optional)"><%= article_prompt.call(type) %></textarea>
+          </div>
+        <% end %>
+      </div>
+
+      <div class="gm-wizard__ads">
+        <label>Advertisements (optional, up to <%= max_ads %>)</label>
+        <div data-wizard-target="adRows">
+          <% submitted_ads.each do |ad| %>
+            <%= render "gm/editions/ad_row", prompt: ad.prompt %>
+          <% end %>
+        </div>
+
+        <button type="button" data-wizard-target="addAdButton" data-action="wizard#addAd">Add advertisement</button>
+
+        <template data-wizard-target="adTemplate">
+          <%= render "gm/editions/ad_row", prompt: nil %>
+        </template>
+      </div>
+
+      <div class="gm-wizard__nav">
+        <button type="button" data-action="wizard#prev">Back</button>
+        <%= f.submit "Generate edition" %>
+      </div>
+    </fieldset>
+  <% end %>
+</section>

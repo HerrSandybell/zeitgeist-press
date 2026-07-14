@@ -10,8 +10,8 @@ Rails.application.routes.draw do
   # get "service-worker" => "rails/pwa#service_worker", as: :pwa_service_worker
 
   resources :newspapers, only: [] do
-    resources :editions, only: [:show] do
-      resources :comments, only: [:create]
+    resources :editions, only: [ :show ] do
+      resources :comments, only: [ :create ]
     end
   end
 
@@ -21,7 +21,27 @@ Rails.application.routes.draw do
     end
   end
 
-  resource :theme, only: [:update]
+  namespace :gm do
+    resource :settings, only: [ :show, :update ]
+    resource :import, only: [ :new, :create ]
+    resources :stories, only: [] do
+      member do
+        get :full, action: :show_full
+      end
+    end
+    resources :editions, only: [ :index, :new, :create, :show ] do
+      member do
+        post :publish
+        post :retry_generation
+      end
+      collection do
+        get :derived_phase
+      end
+      resources :revisions, only: [ :create ]
+    end
+  end
+
+  resource :theme, only: [ :update ]
 
   root "editions#show_current"
 end

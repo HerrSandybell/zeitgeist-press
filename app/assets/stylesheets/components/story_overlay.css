@@ -87,6 +87,9 @@
 
 .headline {
   text-transform: uppercase;
+  /* Wrap an over-long word rather than clipping it against the column edge —
+   * a safety net for papers whose column is narrower than a headline word. */
+  overflow-wrap: break-word;
 }
 
 .story-cutout__footer {

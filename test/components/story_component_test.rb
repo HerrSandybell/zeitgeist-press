@@ -37,10 +37,10 @@ class StoryComponentTest < ViewComponent::TestCase
     render_inline(StoryComponent.new(story: story))
 
     html = page.native.inner_html
-    body_start  = html.index('story-body')
-    quote_pos   = html.index('A pithy remark')
-    third_pos   = html.index('Third paragraph')
-    first_pos   = html.index('First paragraph')
+    body_start  = html.index("story-body")
+    quote_pos   = html.index("A pithy remark")
+    third_pos   = html.index("Third paragraph")
+    first_pos   = html.index("First paragraph")
 
     assert first_pos < quote_pos,  "First paragraph should appear before quote"
     assert quote_pos < third_pos,  "Quote should appear before final paragraph"

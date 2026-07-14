@@ -12,9 +12,11 @@
 @import "themes/yellow_sheets.css";
 @import "themes/broadsheet.css";
 @import "themes/pryce_of_progress.css";
+@import "themes/flint_tribune.css";
 @import "components/masthead.css";
 @import "components/navbar.css";
 @import "components/story.css";
 @import "components/story_overlay.css";
 @import "components/comments.css";
 @import "components/footer.css";
+@import "components/gm.css";

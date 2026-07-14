@@ -1,0 +1,44 @@
+# The spoiler wall: terms that must not appear in print before `phase`.
+# phase: earliest campaign phase at which the term may be printed (8 = never).
+# patterns: regex fragments matched against all prose fields.
+#   Matching is case-insensitive unless case_sensitive: true.
+# severity: blocking (default) prevents publishing; warning surfaces for GM judgment.
+# Curated from the Reserved Terms ledger in app/prompts/reference.md.
+terms:
+  - term: Obscurati
+    phase: 6
+    patterns: ["obscurati", "\\bthe ob\\b"]
+  - term: Ghost Council
+    phase: 7
+    patterns: ["ghost council"]
+  - term: Nicodemus
+    phase: 6
+    patterns: ["nicodemus"]
+  - term: Borne (the colossus's name)
+    phase: 5
+    case_sensitive: true
+    patterns: ["\\bBorne\\b"] # capitalized only; lowercase "borne" is ordinary English
+  - term: Axis Seal / Axis Ritual
+    phase: 7
+    patterns: ["axis (seal|ritual|island)"]
+  - term: Alexander Grappa the Mindmaker
+    phase: 5
+    patterns: ["grappa"]
+  - term: Leone Quital the Steelshaper
+    phase: 5
+    patterns: ["quital"]
+  - term: Voice of Rot as active threat
+    phase: 6
+    patterns: ["voice of rot"]
+  - term: Kasvarina as modern conspirator
+    phase: 8
+    severity: warning # historical mentions are permitted; GM adjudicates
+    patterns: ["kasvarina"]
+  - term: Pemberton revealed as a dragon
+    phase: 5
+    severity: warning # proximity heuristic; GM adjudicates
+    patterns: ["pemberton.{0,60}dragon", "dragon.{0,60}pemberton"]
+  - term: Harkover Lee revealed as a dragon
+    phase: 6
+    severity: warning # proximity heuristic; GM adjudicates
+    patterns: ["harkover.{0,60}dragon", "dragon.{0,60}harkover"]

@@ -10,12 +10,21 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_05_13_192557) do
+ActiveRecord::Schema[8.1].define(version: 2026_07_13_120000) do
   create_table "characters", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.string "emoji", null: false
     t.string "name", null: false
     t.datetime "updated_at", null: false
+  end
+
+  create_table "chat_messages", force: :cascade do |t|
+    t.text "body"
+    t.datetime "created_at", null: false
+    t.integer "edition_id", null: false
+    t.string "role"
+    t.datetime "updated_at", null: false
+    t.index ["edition_id"], name: "index_chat_messages_on_edition_id"
   end
 
   create_table "comments", force: :cascade do |t|
@@ -34,6 +43,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_05_13_192557) do
     t.datetime "created_at", null: false
     t.integer "day"
     t.string "edition_type"
+    t.string "generation_error"
+    t.text "generation_spec"
+    t.string "generation_status"
     t.integer "issue_number"
     t.integer "newspaper_id", null: false
     t.string "price"
@@ -47,9 +59,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_05_13_192557) do
 
   create_table "newspapers", force: :cascade do |t|
     t.datetime "created_at", null: false
+    t.integer "founding_year"
     t.string "name"
     t.string "print_location"
     t.string "tagline"
+    t.datetime "updated_at", null: false
+  end
+
+  create_table "settings", force: :cascade do |t|
+    t.text "anthropic_api_key"
+    t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
   end
 
@@ -70,6 +89,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_05_13_192557) do
     t.index ["edition_id"], name: "index_stories_on_edition_id"
   end
 
+  add_foreign_key "chat_messages", "editions"
   add_foreign_key "comments", "characters"
   add_foreign_key "comments", "editions"
   add_foreign_key "editions", "newspapers"

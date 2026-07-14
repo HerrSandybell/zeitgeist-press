@@ -1,0 +1,54 @@
+/*
+ * Layout: Flint Tribune
+ * Grid structure only — visual tokens come from the active data-theme.
+ * For now this mirrors the Pryce of Progress layout exactly; a distinct
+ * Tribune front page is a later effort. Kept as its own file so diverging
+ * means editing here, not untangling a shared rule.
+ */
+
+[data-newspaper="flint-tribune"] {
+  --grid-row-unit:    20rem;
+  --grid-columns:     12;
+  --page-width:       1100px;
+}
+
+[data-newspaper="flint-tribune"] .story--major {
+  grid-column: span 12;
+  grid-row: span 2;
+}
+
+[data-newspaper="flint-tribune"] .story--secondary {
+  grid-column: span 8;
+  grid-row: span 2;
+}
+
+[data-newspaper="flint-tribune"] .story--tertiary {
+  grid-column: span 4;
+  grid-row: span 2;
+}
+
+[data-newspaper="flint-tribune"] .story--advertisement {
+  grid-column: span 3;
+}
+
+[data-newspaper="flint-tribune"] .story--major .story-body {
+  column-count: 3;
+  column-fill: auto;
+  column-gap: var(--column-gap);
+  column-rule: var(--rule-width) solid var(--color-rule);
+}
+
+[data-newspaper="flint-tribune"] .story--major.story--overflows::after {
+  left: 66%;
+}
+
+[data-newspaper="flint-tribune"] .story--secondary .story-body {
+  column-count: 2;
+  column-fill: auto;
+  column-gap: var(--column-gap);
+  column-rule: var(--rule-width) solid var(--color-rule);
+}
+
+[data-newspaper="flint-tribune"] .story--secondary.story--overflows::after {
+  left: 50%;
+}
